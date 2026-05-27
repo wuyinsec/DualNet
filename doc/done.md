@@ -7,8 +7,8 @@
 - 完成内容：完善 `.gitignore`，排除 `.tmp_build/`、`.tmp_pdf_pages/`、`publish/` 等构建与临时输出，避免推送无关产物。
 - 涉及文件：`src/DualNet/Views/InfoWindow.xaml.cs`、`.gitignore`、`README.md`、`doc/requirements.md`、`doc/PROJECT_CONTEXT.md`、`doc/todo.md`、`doc/done.md`。
 - 验证结果：`dotnet build src\DualNet\DualNet.csproj -o .tmp_build\DualNet-github-about` 通过，0 警告，0 错误。
-- Git 结果：本地仓库已初始化，默认分支为 `main`，首个提交信息为 `Initial DualNet project`，远程地址已预配置为 `https://github.com/wuyinsec/DualNet.git`。
-- 阻塞记录：当前 GitHub 连接器可确认账号 `wuyinsec`，但未提供创建仓库接口；本机未安装 `gh`；浏览器打开 GitHub 新建仓库页超时；直接推送到预期远程地址时连接被重置，因此远程仓库创建和推送尚未完成。
+- Git 结果：本地仓库已初始化，默认分支为 `main`，首个提交信息为 `Initial DualNet project`，远程地址已配置为 `https://github.com/wuyinsec/DualNet.git`。
+- GitHub 结果：用户已在浏览器中创建远程仓库 `https://github.com/wuyinsec/DualNet`；远程初始提交只包含 GitHub 自动生成的 `README.md`，后续将合并远程初始提交并推送本地完整项目。
 - 注意事项：本轮不修改网卡配置、路由写入、连接检测、启停回滚、托盘和系统设置逻辑。
 
 ## 2026-05-27 文案优化：更新日志合并与使用教程重写
