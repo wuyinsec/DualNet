@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+.tmp_build/
+.tmp_pdf_pages/
+publish/
+*.user
+*.suo
+*.cache
+*.log

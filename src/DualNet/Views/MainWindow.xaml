@@ -1,0 +1,584 @@
+<Window x:Class="DualNet.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DualNet"
+        Icon="{StaticResource AppIconImage}"
+        Width="330"
+        Height="500"
+        MinWidth="330"
+        MinHeight="500"
+        MaxWidth="330"
+        MaxHeight="500"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="54"
+                            CornerRadius="18"
+                            GlassFrameThickness="0"
+                            ResizeBorderThickness="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource AppBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="18"
+            MouseLeftButtonDown="OnWindowDrag">
+        <Grid Margin="12,12,12,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Height="34">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Width="28" Height="28" Source="{StaticResource AppIconImage}" />
+                    <StackPanel Margin="8,0,0,0">
+                        <TextBlock Text="DualNet"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="网络模式控制"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="SettingsButton" Style="{StaticResource IconButtonStyle}" Content="⚙" Click="OnSettingsClick" ToolTip="设置">
+                        <Button.ContextMenu>
+                            <ContextMenu Style="{StaticResource SettingsContextMenuStyle}">
+                                <MenuItem Header="方案配置" Click="OnOpenConfigMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                <MenuItem Header="系统配置" Click="OnOpenSystemSettingsMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                <MenuItem Header="外观" Style="{StaticResource SettingsMenuItemStyle}">
+                                    <MenuItem x:Name="DarkThemeMenuItem" Header="深色" IsCheckable="True" IsChecked="True" Click="OnDarkThemeMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                    <MenuItem x:Name="LightThemeMenuItem" Header="浅色" IsCheckable="True" Click="OnLightThemeMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                </MenuItem>
+                                <MenuItem Header="诊断工具" Style="{StaticResource SettingsMenuItemStyle}">
+                                    <MenuItem x:Name="DebugModeMenuItem" Header="调试模式：已关闭" IsCheckable="True" Click="OnDebugModeMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                    <MenuItem Header="调试日志" Click="OnOpenDebugLogMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                    <MenuItem Header="网络检测" Click="OnOpenConnectivityMonitorMenuClick" Style="{StaticResource SettingsMenuItemStyle}" ToolTip="查看当前方案目标、网关、延迟和处理建议" />
+                                    <MenuItem Header="方案推荐" Click="OnOpenEnvironmentRecommendationMenuClick" Style="{StaticResource SettingsMenuItemStyle}" ToolTip="根据当前网卡环境提示可能匹配的方案" />
+                                    <MenuItem Header="DNS 诊断" Click="OnOpenDnsStrategyMenuClick" Style="{StaticResource SettingsMenuItemStyle}" ToolTip="判断域名慢是否可能和 DNS 有关" />
+                                </MenuItem>
+                                <MenuItem Header="帮助" Style="{StaticResource SettingsMenuItemStyle}">
+                                    <MenuItem Header="使用教程" Click="OnUsageGuideMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                    <MenuItem Header="更新日志" Click="OnChangelogMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                    <MenuItem Header="关于" Click="OnAboutMenuClick" Style="{StaticResource SettingsMenuItemStyle}" />
+                                </MenuItem>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button Style="{StaticResource IconButtonStyle}" Content="—" Click="OnMinimizeClick" ToolTip="最小化" />
+                    <Button Style="{StaticResource IconButtonStyle}" Content="×" Click="OnCloseClick" ToolTip="最小化到托盘" />
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource DashboardCardStyle}" Margin="0,8,0,0" Padding="10">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="当前状态"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ConnectionStatus}"
+                                       Margin="0,2,0,0"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="方案配置"
+                                Style="{StaticResource SmallActionButtonStyle}"
+                                Height="30"
+                                Padding="10,0"
+                                VerticalAlignment="Top"
+                                Click="OnOpenConfigMenuClick"
+                                ToolTip="打开当前方案配置" />
+                    </Grid>
+
+                    <Border Margin="0,7,0,0" Style="{StaticResource InnerPanelStyle}" Padding="9">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="42" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="方案" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                            <TextBlock Grid.Column="1" Text="{Binding CurrentProfileName}" Margin="0,0,8,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <Border Grid.Column="2" Style="{StaticResource StatusBadgeStyle}" Padding="8,2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CurrentModeText}" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="SemiBold" />
+                            </Border>
+
+                            <TextBlock Grid.Row="1" Text="网卡" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding AdapterSummary}" Margin="0,4,0,0" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="2" Text="默认" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding DefaultRouteSummary}" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="3" Text="内网" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding IntranetRouteSummary}" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+
+                            <TextBlock Grid.Row="4" Text="检测" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding CheckTargetSummary}" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Button Grid.Row="2" Command="{Binding ToggleDualModeCommand}">
+                <Button.Resources>
+                    <Style x:Key="PowerActionIconPathStyle" TargetType="Path">
+                        <Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+                        <Setter Property="StrokeThickness" Value="4.8" />
+                        <Setter Property="StrokeStartLineCap" Value="Round" />
+                        <Setter Property="StrokeEndLineCap" Value="Round" />
+                        <Setter Property="StrokeLineJoin" Value="Round" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsDualModeEnabled}" Value="True">
+                                <Setter Property="Stroke" Value="{DynamicResource PrimaryButtonTextBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                <Setter Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Resources>
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Height" Value="126" />
+                        <Setter Property="Margin" Value="0,10,0,0" />
+                        <Setter Property="Padding" Value="12,0" />
+                        <Setter Property="VerticalAlignment" Value="Top" />
+                        <Setter Property="Grid.RowSpan" Value="1" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="0">
+                                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                <Setter Property="Height" Value="190" />
+                                <Setter Property="Margin" Value="0,0,0,0" />
+                                <Setter Property="Padding" Value="12,0" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Grid.RowSpan" Value="3" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="False">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="False">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Width" Value="126" />
+                                <Setter Property="Height" Value="86" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                        <Setter Property="Width" Value="152" />
+                                        <Setter Property="Height" Value="112" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PowerGlowScale"
+                                                         Storyboard.TargetProperty="ScaleX"
+                                                         From="0.96"
+                                                         To="1.08"
+                                                         Duration="0:0:1.45"
+                                                         AutoReverse="True"
+                                                         RepeatBehavior="Forever" />
+                                        <DoubleAnimation Storyboard.TargetName="PowerGlowScale"
+                                                         Storyboard.TargetProperty="ScaleY"
+                                                         From="0.96"
+                                                         To="1.08"
+                                                         Duration="0:0:1.45"
+                                                         AutoReverse="True"
+                                                         RepeatBehavior="Forever" />
+                                        <DoubleAnimation Storyboard.TargetName="PowerGlow"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0.12"
+                                                         To="0.26"
+                                                         Duration="0:0:1.45"
+                                                         AutoReverse="True"
+                                                         RepeatBehavior="Forever" />
+                                        <DoubleAnimation Storyboard.TargetName="PowerHaloScale"
+                                                         Storyboard.TargetProperty="ScaleX"
+                                                         From="0.96"
+                                                         To="1.08"
+                                                         Duration="0:0:1.3"
+                                                         AutoReverse="True"
+                                                         RepeatBehavior="Forever" />
+                                        <DoubleAnimation Storyboard.TargetName="PowerHaloScale"
+                                                         Storyboard.TargetProperty="ScaleY"
+                                                         From="0.96"
+                                                         To="1.08"
+                                                         Duration="0:0:1.3"
+                                                         AutoReverse="True"
+                                                         RepeatBehavior="Forever" />
+                                        <DoubleAnimation Storyboard.TargetName="PowerHalo"
+                                                         Storyboard.TargetProperty="Opacity"
+                                                         From="0.22"
+                                                         To="0.52"
+                                                         Duration="0:0:1.3"
+                                                         AutoReverse="True"
+                                                         RepeatBehavior="Forever" />
+                                        <DoubleAnimation Storyboard.TargetName="PowerBusyRingRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         From="0"
+                                                         To="360"
+                                                         Duration="0:0:1.05"
+                                                         RepeatBehavior="Forever" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Grid.Triggers>
+
+                        <Ellipse x:Name="PowerGlow"
+                                 Opacity="0.14"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Width" Value="112" />
+                                    <Setter Property="Height" Value="112" />
+                                    <Setter Property="Fill" Value="{DynamicResource InputHoverBorderBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                            <Setter Property="Width" Value="136" />
+                                            <Setter Property="Height" Value="136" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDualModeEnabled}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource PrimaryButtonBusyBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="PowerGlowScale" ScaleX="0.96" ScaleY="0.96" />
+                            </Ellipse.RenderTransform>
+                            <Ellipse.Effect>
+                                <BlurEffect Radius="20" />
+                            </Ellipse.Effect>
+                        </Ellipse>
+
+                        <Ellipse x:Name="PowerHalo"
+                                 StrokeThickness="1.2"
+                                 Opacity="0.28"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Width" Value="96" />
+                                    <Setter Property="Height" Value="96" />
+                                    <Setter Property="Stroke" Value="{DynamicResource InputHoverBorderBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                            <Setter Property="Width" Value="118" />
+                                            <Setter Property="Height" Value="118" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDualModeEnabled}" Value="True">
+                                            <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                            <Setter Property="Stroke" Value="{DynamicResource PrimaryButtonBusyBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="PowerHaloScale" ScaleX="0.96" ScaleY="0.96" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+
+                        <Ellipse StrokeThickness="1.8"
+                                 StrokeDashArray="2 5"
+                                 Opacity="0"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform x:Name="PowerBusyRingRotate" Angle="0" />
+                            </Ellipse.RenderTransform>
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Width" Value="96" />
+                                    <Setter Property="Height" Value="96" />
+                                    <Setter Property="Stroke" Value="{DynamicResource PrimaryButtonBusyBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                            <Setter Property="Width" Value="118" />
+                                            <Setter Property="Height" Value="118" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                            <Setter Property="Opacity" Value="0.9" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+
+                        <Border BorderThickness="1"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform />
+                            </Border.RenderTransform>
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Width" Value="76" />
+                                    <Setter Property="Height" Value="76" />
+                                    <Setter Property="CornerRadius" Value="38" />
+                                    <Setter Property="Background" Value="{DynamicResource PrimaryButtonInactiveBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource SmallActionBorderBrush}" />
+                                    <Setter Property="Effect">
+                                        <Setter.Value>
+                                            <DropShadowEffect Color="#4F92E6" BlurRadius="18" ShadowDepth="3" Opacity="0.16" />
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                            <Setter Property="Width" Value="92" />
+                                            <Setter Property="Height" Value="92" />
+                                            <Setter Property="CornerRadius" Value="46" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonInactiveHoverBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}" />
+                                            <Setter Property="RenderTransform">
+                                                <Setter.Value>
+                                                    <ScaleTransform ScaleX="1.035" ScaleY="1.035" />
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                                            <Setter Property="RenderTransform">
+                                                <Setter.Value>
+                                                    <ScaleTransform ScaleX="0.97" ScaleY="0.97" />
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDualModeEnabled}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                            <Setter Property="Effect">
+                                                <Setter.Value>
+                                                    <DropShadowEffect Color="#4FE0B6" BlurRadius="22" ShadowDepth="4" Opacity="0.24" />
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBusyBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource TextMutedBrush}" />
+                                            <Setter Property="Effect">
+                                                <Setter.Value>
+                                                    <DropShadowEffect Color="#D9A75E" BlurRadius="18" ShadowDepth="3" Opacity="0.18" />
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Ellipse Margin="7"
+                                         Fill="#33FFFFFF"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Top">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Width" Value="22" />
+                                            <Setter Property="Height" Value="22" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                                    <Setter Property="Width" Value="27" />
+                                                    <Setter Property="Height" Value="27" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <Viewbox HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Viewbox.Style>
+                                        <Style TargetType="Viewbox">
+                                            <Setter Property="Width" Value="37" />
+                                            <Setter Property="Height" Value="37" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                                    <Setter Property="Width" Value="43" />
+                                                    <Setter Property="Height" Value="43" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Viewbox.Style>
+                                    <Grid Width="48" Height="48">
+                                        <Path Data="M 24 7.5 L 24 24.5"
+                                              Style="{StaticResource PowerActionIconPathStyle}" />
+                                        <Path Data="M 16.5 15.6 C 11.9 18.3 9 23.3 9 29 C 9 37.3 15.7 44 24 44 C 32.3 44 39 37.3 39 29 C 39 23.3 36.1 18.3 31.5 15.6"
+                                              Style="{StaticResource PowerActionIconPathStyle}" />
+                                    </Grid>
+                                </Viewbox>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding PrimaryActionText}"
+                               Margin="0,5,0,0"
+                               HorizontalAlignment="Center"
+                               FontWeight="Bold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="16" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                        <Setter Property="FontSize" Value="19" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsDualModeEnabled}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Grid.Row="2"
+                               Text="{Binding PrimaryActionSubtext}"
+                               Margin="0,1,0,0"
+                               HorizontalAlignment="Center"
+                               TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="10.5" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RestartAdminVisibility}" Value="Collapsed">
+                                        <Setter Property="FontSize" Value="11.5" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Button>
+
+            <Button Grid.Row="3" Style="{StaticResource PermissionNoticeButtonStyle}" Height="38" Command="{Binding RestartAsAdminCommand}" Visibility="{Binding RestartAdminVisibility}" Margin="0,7,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="!" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                        <TextBlock Text="需要管理员权限才能启用" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                        <TextBlock Text="点击以管理员身份重新启动" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+
+            <Border Grid.Row="5" Style="{StaticResource FooterStatusStyle}" Margin="-12,8,-12,0" Padding="12,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                        <TextBlock Text="{Binding CheckStatus}" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding StatusDetail}" Margin="0,2,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.RowSpan="6"
+                    Background="{DynamicResource OverlayBrush}"
+                    CornerRadius="16"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsOperationBusy}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="250">
+                    <TextBlock Text="◌"
+                               FontSize="40"
+                               Foreground="{DynamicResource AccentBrush}"
+                               HorizontalAlignment="Center"
+                               RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform x:Name="BusySpinnerRotate" Angle="0" />
+                        </TextBlock.RenderTransform>
+                        <TextBlock.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever">
+                                        <DoubleAnimation Storyboard.TargetName="BusySpinnerRotate"
+                                                         Storyboard.TargetProperty="Angle"
+                                                         From="0"
+                                                         To="360"
+                                                         Duration="0:0:1" />
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </TextBlock.Triggers>
+                    </TextBlock>
+                    <TextBlock Text="{Binding OperationStageTitle}" Margin="0,12,0,0" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding OperationStageDetail}" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" TextAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,254 @@
+<Window x:Class="DualNet.Views.SystemSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DualNet 系统配置"
+        Icon="{StaticResource AppIconImage}"
+        Width="420"
+        Height="500"
+        MinWidth="390"
+        MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResizeWithGrip">
+    <Window.Resources>
+        <Style x:Key="SettingsTabItemStyle" TargetType="TabItem">
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                Background="{DynamicResource PanelBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="54" CornerRadius="18" GlassFrameThickness="0" ResizeBorderThickness="8" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource AppBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="18"
+            MouseLeftButtonDown="OnWindowDrag">
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Height="38">
+                <StackPanel>
+                    <TextBlock Text="系统配置"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="分类管理 DualNet 的全局行为"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource IconButtonStyle}" Content="×" Click="OnCancelClick" />
+                </StackPanel>
+            </Grid>
+
+            <TabControl Grid.Row="1"
+                        Margin="0,14,0,12"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ItemContainerStyle="{StaticResource SettingsTabItemStyle}">
+                <TabItem Header="常规">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource MiniCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="启动行为"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold" />
+                                    <CheckBox x:Name="StartWithWindowsBox"
+                                              Margin="0,12,0,0"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              Content="开机时自动启动 DualNet" />
+                                    <TextBlock Margin="0,8,0,0"
+                                               Text="写入当前用户启动项，不需要管理员权限。程序路径变化后会在下次启动时自动同步。"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="11"
+                                               LineHeight="17"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="关闭">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource MiniCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="单网模式关闭行为"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold" />
+                                    <CheckBox x:Name="RestoreSingleModeOnCloseBox"
+                                              Margin="0,12,0,0"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              Content="关闭时恢复启用前网卡配置" />
+                                    <TextBlock Margin="0,8,0,0"
+                                               Text="默认关闭。单网模式用于快速切换网卡 IP，关闭后保留当前网卡配置。"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="11"
+                                               LineHeight="17"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource MiniCardStyle}" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="双网模式关闭行为"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock Margin="0,8,0,0"
+                                               Text="固定策略：关闭时回滚本次分流路由，并尽量恢复启用前的网卡配置。"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="11"
+                                               LineHeight="17"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="自动化">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource MiniCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="脚本钩子"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold" />
+                                    <CheckBox x:Name="ScriptHooksEnabledBox"
+                                              Margin="0,12,0,0"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"
+                                              Content="启用脚本钩子" />
+                                    <TextBlock Margin="0,8,0,0"
+                                               Text="仅运行你自己配置的本地脚本或程序。启用前脚本失败会阻止继续写入；启用后和关闭后脚本失败只提示和记录。"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               FontSize="11"
+                                               LineHeight="17"
+                                               TextWrapping="Wrap" />
+
+                                    <TextBlock Text="启用前脚本" Style="{StaticResource FormLabelStyle}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="58" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="BeforeEnableScriptBox"
+                                                 Style="{StaticResource FormTextBoxStyle}"
+                                                 ToolTip="支持 .ps1、.cmd、.bat、.exe 的完整本地路径" />
+                                        <Button Grid.Column="2"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Content="选择"
+                                                Click="OnBrowseBeforeEnableScriptClick" />
+                                    </Grid>
+
+                                    <TextBlock Text="启用后脚本" Style="{StaticResource FormLabelStyle}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="58" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="AfterEnableScriptBox"
+                                                 Style="{StaticResource FormTextBoxStyle}"
+                                                 ToolTip="支持 .ps1、.cmd、.bat、.exe 的完整本地路径" />
+                                        <Button Grid.Column="2"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Content="选择"
+                                                Click="OnBrowseAfterEnableScriptClick" />
+                                    </Grid>
+
+                                    <TextBlock Text="关闭后脚本" Style="{StaticResource FormLabelStyle}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="8" />
+                                            <ColumnDefinition Width="58" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="AfterCloseScriptBox"
+                                                 Style="{StaticResource FormTextBoxStyle}"
+                                                 ToolTip="支持 .ps1、.cmd、.bat、.exe 的完整本地路径" />
+                                        <Button Grid.Column="2"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Content="选择"
+                                                Click="OnBrowseAfterCloseScriptClick" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+
+            <Grid Grid.Row="2" Margin="0,2,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusText"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Content="取消"
+                        Click="OnCancelClick"
+                        Width="84" />
+                <Button Grid.Column="3"
+                        Style="{StaticResource PrimaryDialogButtonStyle}"
+                        Content="保存"
+                        Click="OnSaveClick"
+                        Width="110" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

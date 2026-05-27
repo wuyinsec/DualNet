@@ -1,0 +1,271 @@
+<Window x:Class="DualNet.Views.ConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DualNet.Views"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DualNet 方案配置"
+        Icon="{StaticResource AppIconImage}"
+        Width="400"
+        Height="560"
+        MinWidth="380"
+        MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResizeWithGrip">
+    <Window.Resources>
+        <views:AdapterIconConverter x:Key="AdapterIconConverter" />
+        <DataTemplate x:Key="AdapterComboItemTemplate">
+            <Grid Margin="0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="24" Height="24" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}">
+                    <TextBlock Text="{Binding Converter={StaticResource AdapterIconConverter}}"
+                               Foreground="{DynamicResource AccentBrush}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="9,0,0,0">
+                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    <TextBlock Text="{Binding IpAddress}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="54" CornerRadius="18" GlassFrameThickness="0" ResizeBorderThickness="8" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource AppBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="18"
+            MouseLeftButtonDown="OnWindowDrag">
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Height="38">
+                <StackPanel>
+                    <TextBlock Text="方案配置" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="基础信息、网卡、路由规则和检测目标" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource IconButtonStyle}" Content="—" Click="OnMinimizeClick" />
+                    <Button Style="{StaticResource IconButtonStyle}" Content="×" Click="OnCancelClick" />
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer x:Name="FormScrollViewer" Grid.Row="1" Margin="0,16,0,12" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource MiniCardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="基础信息" Style="{StaticResource SectionCaptionStyle}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource FormLabelStyle}">
+                                        <Run Text="方案名称" /><Run Text=" *" Foreground="#FF7A7A" />
+                                    </TextBlock>
+                                    <TextBox x:Name="ProfileNameBox" Style="{StaticResource FormTextBoxStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                    <TextBlock Text="客户/单位" Style="{StaticResource FormLabelStyle}" />
+                                    <TextBox x:Name="CustomerNameBox" Style="{StaticResource FormTextBoxStyle}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Style="{StaticResource FormLabelStyle}">
+                                <Run Text="网络模式" /><Run Text=" *" Foreground="#FF7A7A" />
+                            </TextBlock>
+                            <ComboBox x:Name="NetworkModeBox" Style="{StaticResource FormComboBoxStyle}" SelectionChanged="OnNetworkModeChanged">
+                                <ComboBoxItem Content="双网模式" Tag="Dual" />
+                                <ComboBoxItem Content="单网模式" Tag="Single" />
+                            </ComboBox>
+                            <CheckBox x:Name="LockProfileBox" Content="锁定方案，避免误删或误改" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="网卡配置" Style="{StaticResource SectionCaptionStyle}" Margin="0,16,0,0" />
+
+                    <Border x:Name="IntranetConfigCard" Style="{StaticResource ConfigFoldCardStyle}" Margin="0,12,0,0" MouseLeftButtonUp="OnIntranetCardClick">
+                        <StackPanel>
+                            <Button Style="{StaticResource FoldHeaderButtonStyle}" Click="OnIntranetHeaderClick">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                                        <TextBlock x:Name="IntranetIconText" Text="⌁" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock x:Name="IntranetSectionTitle" Text="内网配置" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock x:Name="IntranetSummaryText" Text="请选择网卡" Margin="0,3,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="IntranetModeBadge" Text="DHCP" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="IntranetChevron" Text="›" Margin="10,0,0,0" FontSize="20" Foreground="{DynamicResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
+                            <StackPanel x:Name="IntranetEditorPanel"
+                                        Visibility="Collapsed"
+                                        Opacity="0"
+                                        Margin="0,14,0,0"
+                                        RenderTransformOrigin="0.5,0">
+                                <StackPanel.RenderTransform>
+                                    <TranslateTransform Y="6" />
+                                </StackPanel.RenderTransform>
+                                <TextBlock Style="{StaticResource FormLabelStyle}">
+                                    <Run Text="网卡" /><Run Text=" *" Foreground="#FF7A7A" />
+                                </TextBlock>
+                                <ComboBox x:Name="IntranetAdapterBox" Style="{StaticResource FormComboBoxStyle}" ItemTemplate="{StaticResource AdapterComboItemTemplate}" SelectionChanged="OnIntranetAdapterChanged" />
+                                <CheckBox x:Name="IntranetDhcpBox" Content="自动获取 IP 和 DNS（DHCP）" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" Checked="OnDhcpChanged" Unchecked="OnDhcpChanged" />
+                                <TextBlock Text="检测目标" Style="{StaticResource FormLabelStyle}" />
+                                <TextBox x:Name="IntranetCheckTargetBox" Style="{StaticResource FormTextBoxStyle}" ToolTip="建议填 URL、域名、IP:端口 或 tcp://IP:端口。纯 IP 仅作为 Ping 兜底。" />
+
+                                <Grid x:Name="IntranetStaticGrid" Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="IP 地址" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="IntranetIpBox" Style="{StaticResource FormTextBoxStyle}" />
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="默认网关" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="IntranetGatewayBox" Style="{StaticResource FormTextBoxStyle}" />
+                                        <TextBlock Text="备用 DNS" Style="{StaticResource FormLabelStyle}" />
+                                        <TextBox x:Name="IntranetAlternateDnsBox" Style="{StaticResource FormTextBoxStyle}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="子网掩码" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="IntranetMaskBox" Style="{StaticResource FormTextBoxStyle}" />
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="首选 DNS" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="IntranetPreferredDnsBox" Style="{StaticResource FormTextBoxStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="InternetConfigCard" Style="{StaticResource ConfigFoldCardStyle}" Margin="0,12,0,0" MouseLeftButtonUp="OnInternetCardClick">
+                        <StackPanel>
+                            <Button Style="{StaticResource FoldHeaderButtonStyle}" Click="OnInternetHeaderClick">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource AccentSoftBrush}">
+                                        <TextBlock x:Name="InternetIconText" Text="⌁" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock Text="外网配置" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock x:Name="InternetSummaryText" Text="请选择网卡" Margin="0,3,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="InternetModeBadge" Text="DHCP" Foreground="{DynamicResource AccentBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="InternetChevron" Text="›" Margin="10,0,0,0" FontSize="20" Foreground="{DynamicResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
+                            <StackPanel x:Name="InternetEditorPanel"
+                                        Visibility="Collapsed"
+                                        Opacity="0"
+                                        Margin="0,14,0,0"
+                                        RenderTransformOrigin="0.5,0">
+                                <StackPanel.RenderTransform>
+                                    <TranslateTransform Y="6" />
+                                </StackPanel.RenderTransform>
+                                <TextBlock Style="{StaticResource FormLabelStyle}">
+                                    <Run Text="网卡" /><Run Text=" *" Foreground="#FF7A7A" />
+                                </TextBlock>
+                                <ComboBox x:Name="InternetAdapterBox" Style="{StaticResource FormComboBoxStyle}" ItemTemplate="{StaticResource AdapterComboItemTemplate}" SelectionChanged="OnInternetAdapterChanged" />
+                                <CheckBox x:Name="InternetDhcpBox" Content="自动获取 IP 和 DNS（DHCP）" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}" Checked="OnDhcpChanged" Unchecked="OnDhcpChanged" />
+                                <TextBlock Text="检测目标" Style="{StaticResource FormLabelStyle}" />
+                                <TextBox x:Name="InternetCheckTargetBox" Style="{StaticResource FormTextBoxStyle}" ToolTip="建议填 URL、域名、IP:端口 或 tcp://IP:端口。纯 IP 仅作为 Ping 兜底。" />
+
+                                <Grid x:Name="InternetStaticGrid" Margin="0,2,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="IP 地址" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="InternetIpBox" Style="{StaticResource FormTextBoxStyle}" />
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="默认网关" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="InternetGatewayBox" Style="{StaticResource FormTextBoxStyle}" />
+                                        <TextBlock Text="备用 DNS" Style="{StaticResource FormLabelStyle}" />
+                                        <TextBox x:Name="InternetAlternateDnsBox" Style="{StaticResource FormTextBoxStyle}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="子网掩码" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="InternetMaskBox" Style="{StaticResource FormTextBoxStyle}" />
+                                        <TextBlock Style="{StaticResource FormLabelStyle}"><Run Text="首选 DNS" /><Run Text=" *" Foreground="#FF7A7A" /></TextBlock>
+                                        <TextBox x:Name="InternetPreferredDnsBox" Style="{StaticResource FormTextBoxStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Expander x:Name="RouteOptionsExpander" Margin="0,12,0,0" Foreground="{DynamicResource TextPrimaryBrush}">
+                        <Expander.Header>
+                            <TextBlock Text="路由规则与备注" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
+                        </Expander.Header>
+                        <Border Style="{StaticResource MiniCardStyle}" Margin="0,8,0,0">
+                            <StackPanel>
+                                <StackPanel x:Name="RouteCidrPanel">
+                                    <TextBlock Text="内网路由规则" Style="{StaticResource FormLabelStyle}" />
+                                    <TextBox x:Name="IntranetCidrBox"
+                                             Style="{StaticResource FormTextBoxStyle}"
+                                             MinHeight="86"
+                                             TextWrapping="Wrap"
+                                             AcceptsReturn="True"
+                                             ToolTip="每行一条 CIDR，可用 # 添加备注，例如 192.168.10.0/24 # 办公网" />
+                                    <TextBlock Text="仅双网模式使用。每行一条 CIDR 或单 IP /32，可在 # 后写备注；留空时按内网网卡 IP 和子网掩码自动推导。"
+                                               Margin="0,8,0,0"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextMutedBrush}" />
+                                </StackPanel>
+                                <TextBlock Text="备注" Style="{StaticResource FormLabelStyle}" />
+                                <TextBox x:Name="NotesBox" Style="{StaticResource FormTextBoxStyle}" MinHeight="58" TextWrapping="Wrap" AcceptsReturn="True" />
+                            </StackPanel>
+                        </Border>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StatusText" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Content="取消" Click="OnCancelClick" Width="84" />
+                <Button Grid.Column="3" Style="{StaticResource PrimaryDialogButtonStyle}" Content="保存" Click="OnSaveClick" Width="110" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

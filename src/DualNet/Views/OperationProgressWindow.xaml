@@ -1,0 +1,185 @@
+<Window x:Class="DualNet.Views.OperationProgressWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="DualNet 操作进度"
+        Icon="{StaticResource AppIconImage}"
+        Width="360"
+        Height="500"
+        MinWidth="360"
+        MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="42" CornerRadius="16" GlassFrameThickness="0" ResizeBorderThickness="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource AppBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="16"
+            MouseLeftButtonDown="OnWindowDrag">
+        <Grid Margin="14">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="118" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Height="34">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Width="22" Height="22" Source="{StaticResource AppIconImage}" />
+                    <TextBlock Text="DualNet"
+                               Margin="8,0,0,0"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Content="×"
+                        Click="OnCloseClick"
+                        HorizontalAlignment="Right"
+                        ToolTip="关闭"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource IconButtonStyle}">
+                            <Setter Property="Visibility" Value="Visible" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,10,0,12">
+                <Grid Width="92" Height="78" HorizontalAlignment="Center">
+                    <Border Width="78"
+                            Height="50"
+                            CornerRadius="8"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="3"
+                            Background="{Binding StatusSoftBrush}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Top">
+                        <Ellipse Width="36"
+                                 Height="36"
+                                 Fill="{Binding StatusBrush}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+                    </Border>
+                    <Path Data="M 25 52 L 67 52 L 78 74 L 14 74 Z"
+                          Fill="#8B939E"
+                          Stroke="#6F7680"
+                          StrokeThickness="1.5"
+                          VerticalAlignment="Bottom" />
+                </Grid>
+                <TextBlock Text="{Binding StatusTitle}"
+                           Margin="0,8,0,0"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding StatusDetail}"
+                           Margin="0,5,0,0"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxWidth="300" />
+            </StackPanel>
+
+            <Border Grid.Row="2"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Background="{DynamicResource CardBrush}"
+                    CornerRadius="12"
+                    ClipToBounds="True">
+                <Grid>
+                    <ProgressBar Height="3"
+                                 VerticalAlignment="Top"
+                                 IsIndeterminate="{Binding IsRunning}"
+                                 Foreground="{Binding StatusBrush}"
+                                 Background="{DynamicResource PanelBrush}" />
+                    <ScrollViewer Margin="0,3,0,0" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="12,9"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="0,0,0,1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="28" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Glyph}"
+                                                       Foreground="{Binding StatusBrush}"
+                                                       FontSize="15"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="12" />
+                                                <TextBlock Text="{Binding Detail}"
+                                                           Margin="0,2,0,0"
+                                                           Foreground="{DynamicResource TextMutedBrush}"
+                                                           FontSize="10.5"
+                                                           TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <Expander Grid.Row="3"
+                      Header="日志"
+                      IsExpanded="True"
+                      Margin="0,10,0,0"
+                      Foreground="{DynamicResource TextPrimaryBrush}">
+                <TextBox x:Name="LogTextBox"
+                         Text="{Binding LogText, Mode=OneWay}"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas"
+                         FontSize="10.5"
+                         Background="{DynamicResource InputBrush}"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         BorderBrush="{DynamicResource BorderBrush}" />
+            </Expander>
+
+            <Button Grid.Row="4"
+                    Content="确定"
+                    Width="108"
+                    HorizontalAlignment="Center"
+                    Margin="0,10,0,0"
+                    Click="OnCloseClick">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource PrimaryDialogButtonStyle}">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
+    </Border>
+</Window>
